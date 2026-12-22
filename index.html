@@ -814,6 +814,158 @@ input[type=range] {
     font-size:21px;
   }
 }
+  /* =====================================
+   LANDSCAPE CCTV - COMPACT CONTROLS
+===================================== */
+
+@media (orientation: landscape) and (max-height: 600px) {
+
+  body.landscape-mode main {
+    grid-template-columns: minmax(0, 1fr) 280px;
+    gap: 8px;
+    height: calc(100dvh - 55px);
+    overflow: hidden;
+  }
+
+  body.landscape-mode .camera-section {
+    position: relative;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  /* Kamera memenuhi seluruh kotak */
+  body.landscape-mode .camera-wrap {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    overflow: hidden;
+  }
+
+  body.landscape-mode .camera-wrap video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  body.landscape-mode #trackingCanvas {
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Tombol utama lebih kecil */
+  body.landscape-mode .camera-actions {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-top: 7px;
+  }
+
+  body.landscape-mode .camera-actions button {
+    height: 38px;
+    min-height: 38px;
+    padding: 4px;
+    font-size: 15px;
+    border-radius: 8px;
+  }
+
+  /* Tombol ganti kamera dan foto */
+  body.landscape-mode .camera-section > button.full {
+    display: inline-flex;
+    width: 48px;
+    height: 35px;
+    min-height: 35px;
+    padding: 4px;
+    margin-top: 6px;
+    margin-right: 5px;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+  }
+
+  /* AI status lebih ringkas */
+  body.landscape-mode .ai-status {
+    padding: 7px;
+    margin-top: 6px;
+    font-size: 10px;
+  }
+
+  body.landscape-mode .person-counter {
+    padding: 6px 9px;
+    margin-top: 6px;
+  }
+
+  body.landscape-mode .person-counter strong {
+    font-size: 16px;
+  }
+
+  body.landscape-mode .notice {
+    padding: 7px;
+    margin-top: 6px !important;
+    font-size: 10px;
+  }
+
+  /* Panel kanan bisa scroll */
+  body.landscape-mode main > .section:not(.camera-section) {
+    height: 100%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    padding: 10px;
+  }
+
+  body.landscape-mode .history-section {
+    grid-column: 2 !important;
+  }
+
+  /* Tombol landscape */
+  body.landscape-mode .landscape-btn {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    z-index: 5;
+    width: auto;
+    height: 32px;
+    padding: 5px 10px;
+    font-size: 11px;
+  }
+}
+
+/* =====================================
+   PORTRAIT - TAMPILAN NORMAL
+===================================== */
+
+@media (orientation: portrait) {
+  body.landscape-mode main {
+    display: block;
+    height: auto;
+    overflow: visible;
+  }
+
+  body.landscape-mode .camera-section,
+  body.landscape-mode main > .section:not(.camera-section) {
+    height: auto;
+    overflow: visible;
+  }
+
+  body.landscape-mode .camera-wrap video {
+    object-fit: contain;
+  }
+}
+
+/* Tombol landscape */
+.landscape-btn {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  z-index: 5;
+  width: auto;
+  padding: 8px 12px;
+  font-size: 11px;
+  background: #172238;
+  border: 1px solid #40516d;
+  border-radius: 8px;
+}
 </style>
 </head>
 
