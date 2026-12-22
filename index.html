@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -6,7 +7,6 @@
 <meta name="theme-color" content="#080d19">
 <title>SMART CCTV AI - Human Tracking</title>
 
-<!-- AI HUMAN DETECTION -->
 <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js"></script>
 
@@ -22,13 +22,19 @@
   --red:#ff5268;
   --border:#26344c;
 }
-* {box-sizing:border-box}
+
+* {
+  box-sizing:border-box;
+}
+
 body {
   margin:0;
   background:var(--bg);
   color:var(--text);
   font-family:Arial,sans-serif;
+  overflow-x:hidden;
 }
+
 body.light {
   --bg:#edf2fa;
   --panel:#fff;
@@ -37,40 +43,91 @@ body.light {
   --muted:#64748b;
   --border:#dce4f0;
 }
+
 header {
-  padding:18px 16px;
+  min-height:55px;
+  padding:10px 16px;
   background:var(--panel);
   border-bottom:1px solid var(--border);
   display:flex;
   justify-content:space-between;
   align-items:center;
   gap:10px;
+  position:relative;
+  z-index:5;
 }
-.logo {font-size:19px;font-weight:800;letter-spacing:1px}
-.logo span {color:var(--blue)}
+
+.logo {
+  font-size:19px;
+  font-weight:800;
+  letter-spacing:1px;
+  white-space:nowrap;
+}
+
+.logo span {
+  color:var(--blue);
+}
+
 .status {
   font-size:11px;
   padding:7px 10px;
   border-radius:20px;
   background:#26344c;
   color:#aebbd0;
+  white-space:nowrap;
 }
-.status.active {background:#123d32;color:#39e6aa}
-main {max-width:1050px;margin:auto;padding:15px}
+
+.status.active {
+  background:#123d32;
+  color:#39e6aa;
+}
+
+.human-top {
+  display:none;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  font-size:12px;
+  font-weight:bold;
+}
+
+.human-top strong {
+  color:var(--green);
+  font-size:20px;
+}
+
+main {
+  width:100%;
+  max-width:1050px;
+  margin:auto;
+  padding:10px;
+  display:block;
+}
+
 .section {
   background:var(--panel);
   border:1px solid var(--border);
   border-radius:15px;
   padding:15px;
-  margin-bottom:15px;
+  margin-bottom:12px;
+  min-width:0;
 }
+
 .section-title {
   font-size:14px;
   font-weight:bold;
   margin-bottom:13px;
 }
+
+.camera-section {
+  display:flex;
+  flex-direction:column;
+  min-width:0;
+}
+
 .camera-wrap {
   position:relative;
+  width:100%;
   background:#000;
   border-radius:12px;
   overflow:hidden;
@@ -79,12 +136,14 @@ main {max-width:1050px;margin:auto;padding:15px}
   align-items:center;
   justify-content:center;
 }
+
 video {
   width:100%;
   height:100%;
   object-fit:contain;
   display:none;
 }
+
 #trackingCanvas {
   position:absolute;
   inset:0;
@@ -93,13 +152,22 @@ video {
   display:none;
   pointer-events:none;
 }
-#motionCanvas {display:none}
+
+#motionCanvas {
+  display:none;
+}
+
 .camera-placeholder {
   text-align:center;
   color:#8290a8;
   padding:20px;
 }
-.camera-placeholder .cam-icon {font-size:42px;margin-bottom:10px}
+
+.camera-placeholder .cam-icon {
+  font-size:42px;
+  margin-bottom:10px;
+}
+
 .camera-label {
   position:absolute;
   top:10px;
@@ -110,6 +178,7 @@ video {
   border-radius:5px;
   z-index:3;
 }
+
 .rec-label {
   position:absolute;
   top:10px;
@@ -122,13 +191,24 @@ video {
   display:none;
   z-index:3;
 }
-.rec-label.show {display:block}
-.camera-actions {
-  display:grid;
-  grid-template-columns:repeat(2,1fr);
-  gap:9px;
-  margin-top:12px;
+
+.rec-label.show {
+  display:block;
 }
+
+.landscape-btn {
+  position:absolute;
+  right:10px;
+  bottom:10px;
+  z-index:4;
+  padding:7px 10px;
+  border-radius:7px;
+  background:#172238dd;
+  color:white;
+  border:1px solid #52627c;
+  font-size:10px;
+}
+
 button {
   border:0;
   border-radius:9px;
@@ -138,39 +218,133 @@ button {
   cursor:pointer;
   color:white;
   background:var(--panel2);
+  touch-action:manipulation;
 }
-button:disabled {opacity:.4;cursor:not-allowed}
-.primary {background:var(--blue)}
-.success {background:#128a65}
-.danger {background:#c9364d}
-.secondary {background:var(--panel2);color:var(--text);border:1px solid var(--border)}
-.full {width:100%;margin-top:9px}
+
+button:disabled {
+  opacity:.4;
+  cursor:not-allowed;
+}
+
+.primary {
+  background:var(--blue);
+}
+
+.success {
+  background:#128a65;
+}
+
+.danger {
+  background:#c9364d;
+}
+
+.secondary {
+  background:var(--panel2);
+  color:var(--text);
+  border:1px solid var(--border);
+}
+
+.full {
+  width:100%;
+  margin-top:9px;
+}
+
+/* KONTROL KAMERA */
+
+.camera-actions {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:10px;
+  margin-top:12px;
+}
+
+.icon-btn {
+  height:48px;
+  min-width:0;
+  padding:5px;
+  font-size:25px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border-radius:12px;
+}
+
+.extra-camera-actions {
+  display:flex;
+  justify-content:center;
+  gap:18px;
+  margin-top:10px;
+}
+
+.extra-camera-actions .icon-btn {
+  width:55px;
+  height:45px;
+  font-size:25px;
+}
+
+/* STATISTIK */
+
 .stats {
   display:grid;
   grid-template-columns:repeat(3,1fr);
   gap:9px;
 }
+
 .stat {
   background:var(--panel2);
   border-radius:10px;
   padding:13px 8px;
   text-align:center;
+  min-width:0;
 }
-.stat strong {display:block;font-size:22px;margin-bottom:5px}
-.stat small {font-size:10px;color:var(--muted)}
-.green {color:var(--green)}
-.blue {color:var(--blue)}
-.red {color:var(--red)}
-.setting {margin:15px 0}
+
+.stat strong {
+  display:block;
+  font-size:22px;
+  margin-bottom:5px;
+}
+
+.stat small {
+  font-size:10px;
+  color:var(--muted);
+}
+
+.green {
+  color:var(--green);
+}
+
+.blue {
+  color:var(--blue);
+}
+
+.red {
+  color:var(--red);
+}
+
+/* PENGATURAN */
+
+.setting {
+  margin:15px 0;
+}
+
 .setting-top {
   display:flex;
   justify-content:space-between;
   align-items:center;
   font-size:12px;
   margin-bottom:9px;
+  gap:5px;
 }
-.setting small {color:var(--muted)}
-input[type=range] {width:100%;accent-color:var(--blue)}
+
+.setting small {
+  color:var(--muted);
+}
+
+input[type=range] {
+  width:100%;
+  accent-color:var(--blue);
+}
+
 .switch-row {
   display:flex;
   align-items:center;
@@ -178,26 +352,42 @@ input[type=range] {width:100%;accent-color:var(--blue)}
   padding:12px 0;
   border-bottom:1px solid var(--border);
   font-size:12px;
+  gap:8px;
 }
+
 .switch {
-  width:42px;height:23px;
+  width:42px;
+  height:23px;
   appearance:none;
   background:#536176;
   border-radius:20px;
   position:relative;
   cursor:pointer;
+  flex-shrink:0;
 }
-.switch:checked {background:var(--blue)}
+
+.switch:checked {
+  background:var(--blue);
+}
+
 .switch:before {
   content:"";
   position:absolute;
-  width:17px;height:17px;
+  width:17px;
+  height:17px;
   background:white;
   border-radius:50%;
-  top:3px;left:3px;
+  top:3px;
+  left:3px;
   transition:.2s;
 }
-.switch:checked:before {left:22px}
+
+.switch:checked:before {
+  left:22px;
+}
+
+/* RIWAYAT */
+
 .history-item {
   background:var(--panel2);
   border:1px solid var(--border);
@@ -207,25 +397,56 @@ input[type=range] {width:100%;accent-color:var(--blue)}
   display:flex;
   gap:10px;
   align-items:center;
+  min-width:0;
 }
+
 .history-thumb {
-  width:75px;height:65px;
+  width:75px;
+  height:65px;
   border-radius:7px;
   object-fit:cover;
   background:#000;
   flex-shrink:0;
 }
-.history-info {flex:1;min-width:0}
-.history-info strong {font-size:12px;display:block}
-.history-info small {font-size:10px;color:var(--muted);display:block;margin-top:5px}
-.history-buttons {display:flex;gap:5px;margin-top:7px;flex-wrap:wrap}
-.history-buttons button {padding:7px;font-size:10px}
+
+.history-info {
+  flex:1;
+  min-width:0;
+}
+
+.history-info strong {
+  font-size:12px;
+  display:block;
+}
+
+.history-info small {
+  font-size:10px;
+  color:var(--muted);
+  display:block;
+  margin-top:5px;
+}
+
+.history-buttons {
+  display:flex;
+  gap:5px;
+  margin-top:7px;
+  flex-wrap:wrap;
+}
+
+.history-buttons button {
+  padding:7px;
+  font-size:10px;
+}
+
 .empty {
   text-align:center;
   padding:25px 10px;
   color:var(--muted);
   font-size:12px;
 }
+
+/* STATUS AI */
+
 .notice {
   padding:11px;
   background:var(--panel2);
@@ -234,6 +455,7 @@ input[type=range] {width:100%;accent-color:var(--blue)}
   font-size:11px;
   line-height:1.6;
 }
+
 .ai-status {
   display:flex;
   align-items:center;
@@ -245,15 +467,28 @@ input[type=range] {width:100%;accent-color:var(--blue)}
   font-size:11px;
   color:var(--muted);
 }
+
 .ai-dot {
-  width:9px;height:9px;
+  width:9px;
+  height:9px;
   border-radius:50%;
   background:#64748b;
   flex-shrink:0;
 }
-.ai-dot.ready {background:#18c88a;box-shadow:0 0 8px #18c88a}
-.ai-dot.loading {background:#f5ad36}
-.ai-dot.error {background:#ff5268}
+
+.ai-dot.ready {
+  background:#18c88a;
+  box-shadow:0 0 8px #18c88a;
+}
+
+.ai-dot.loading {
+  background:#f5ad36;
+}
+
+.ai-dot.error {
+  background:#ff5268;
+}
+
 .person-counter {
   margin-top:10px;
   padding:12px;
@@ -265,13 +500,19 @@ input[type=range] {width:100%;accent-color:var(--blue)}
   background:var(--panel2);
   font-size:12px;
 }
-.person-counter strong {font-size:21px;color:var(--green)}
+
+.person-counter strong {
+  font-size:21px;
+  color:var(--green);
+}
+
 .footer {
   text-align:center;
   color:var(--muted);
   font-size:10px;
   padding:15px;
 }
+
 #toast {
   position:fixed;
   bottom:20px;
@@ -287,128 +528,292 @@ input[type=range] {width:100%;accent-color:var(--blue)}
   max-width:90%;
   text-align:center;
 }
-@media(min-width:700px) {
-  main {display:grid;grid-template-columns:1.4fr 1fr;gap:15px}
-  .camera-section {grid-row:span 2}
-  .section {margin-bottom:0}
-  .history-section {grid-column:1/-1}
-}
-  
-/* ===== LAYOUT CCTV FULL SCREEN ===== */
 
-body {
-  overflow-x: hidden;
+.side-panel {
+  display:contents;
 }
 
-header {
-  height: 55px;
-  padding: 10px 16px;
-}
+/* =================================
+   LANDSCAPE
+================================= */
 
-main {
-  width: 100%;
-  max-width: none;
-  height: calc(100dvh - 55px);
-  padding: 8px;
-  display: grid;
-  grid-template-columns: 80% 20%;
-  gap: 8px;
-  overflow: hidden;
-}
+@media (orientation:landscape) and (max-height:650px) {
 
-.camera-section {
-  grid-column: 1;
-  grid-row: 1;
-  height: 100%;
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-}
+  body {
+    overflow:hidden;
+  }
 
-.camera-wrap {
-  flex: 1;
-  min-height: 0;
-  aspect-ratio: auto;
-}
+  header {
+    height:52px;
+    min-height:52px;
+    padding:5px 14px;
+    display:grid;
+    grid-template-columns:1fr 1fr auto;
+  }
 
-.camera-wrap video {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
+  .logo {
+    font-size:17px;
+  }
 
-.camera-actions {
-  grid-template-columns: repeat(2, 1fr);
-}
+  .human-top {
+    display:flex;
+  }
 
-main > .section:not(.camera-section) {
-  grid-column: 2;
-  overflow-y: auto;
-  min-width: 0;
-  margin: 0;
-  padding: 10px;
-}
-
-main > .section:not(.camera-section) .stats {
-  grid-template-columns: 1fr;
-}
-
-.history-section {
-  grid-column: 2 !important;
-}
-
-.footer {
-  display: none;
-}
-
-/* Layar HP portrait */
-@media (max-width: 699px) {
   main {
-    grid-template-columns: 80% 20%;
-    gap: 5px;
-    padding: 5px;
+    max-width:none;
+    height:calc(100dvh - 52px);
+    padding:7px;
+    display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(220px,21%);
+    gap:9px;
+    overflow:hidden;
   }
 
-  .section {
-    padding: 7px;
+  .camera-section {
+    grid-column:1;
+    grid-row:1;
+    height:100%;
+    min-height:0;
+    margin:0;
+    padding:9px;
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
   }
 
-  .section-title {
-    font-size: 10px;
+  .camera-section > .section-title {
+    flex:none;
+    margin-bottom:7px;
+    font-size:12px;
   }
 
-  button {
-    padding: 9px 3px;
-    font-size: 9px;
+  .camera-wrap {
+    flex:1;
+    min-height:0;
+    width:100%;
+    aspect-ratio:auto;
+  }
+
+  .camera-wrap video {
+    width:100%;
+    height:100%;
+    object-fit:contain;
   }
 
   .camera-actions {
-    gap: 4px;
+    flex:none;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:6px;
+    margin-top:7px;
   }
 
-  .camera-label,
-  .rec-label {
-    font-size: 8px;
+  .icon-btn {
+    height:36px;
+    font-size:20px;
   }
 
-  .stat {
-    padding: 8px 2px;
+  .extra-camera-actions {
+    flex:none;
+    margin-top:5px;
+    gap:12px;
   }
 
-  .stat strong {
-    font-size: 16px;
+  .extra-camera-actions .icon-btn {
+    height:32px;
+    width:42px;
+    font-size:19px;
   }
 
-  .stat small {
-    font-size: 8px;
+  .ai-status {
+    flex:none;
+    margin-top:6px;
+    padding:6px;
+    font-size:9px;
+  }
+
+  .person-counter,
+  .camera-section .notice {
+    display:none;
+  }
+
+  /* PANEL KANAN SCROLL */
+
+  .side-panel {
+    grid-column:2;
+    grid-row:1;
+    display:block;
+    min-width:0;
+    height:100%;
+    overflow-y:auto;
+    overflow-x:hidden;
+    overscroll-behavior:contain;
+    scrollbar-width:thin;
+    scrollbar-color:#52627c var(--panel);
+    padding-right:3px;
+  }
+
+  .side-panel .section {
+    margin-bottom:9px;
+    padding:10px;
+  }
+
+  .side-panel .section-title {
+    font-size:12px;
+    margin-bottom:10px;
+  }
+
+  .side-panel .stats {
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:5px;
+  }
+
+  .side-panel .stat {
+    padding:9px 3px;
+  }
+
+  .side-panel .stat strong {
+    font-size:17px;
+  }
+
+  .side-panel .stat small {
+    font-size:8px;
+  }
+
+  .side-panel .setting {
+    margin:10px 0;
+  }
+
+  .side-panel .setting-top {
+    font-size:10px;
+  }
+
+  .side-panel .switch-row {
+    font-size:10px;
+    padding:9px 0;
+  }
+
+  .side-panel button {
+    font-size:10px;
+    padding:8px;
   }
 
   .history-item {
-    flex-direction: column;
-    padding: 5px;
+    padding:7px;
+    gap:6px;
   }
 
+  .history-thumb {
+    width:55px;
+    height:48px;
+  }
 
+  .history-info strong {
+    font-size:10px;
+  }
+
+  .history-info small {
+    font-size:9px;
+  }
+
+  .footer {
+    display:none;
+  }
+}
+
+/* =================================
+   PORTRAIT
+================================= */
+
+@media (orientation:portrait) {
+
+  body {
+    overflow-x:hidden;
+    overflow-y:auto;
+  }
+
+  header {
+    height:auto;
+    min-height:55px;
+  }
+
+  main {
+    display:block;
+    height:auto;
+    overflow:visible;
+  }
+
+  .side-panel {
+    display:contents;
+  }
+
+  .human-top {
+    display:none;
+  }
+
+  .camera-section {
+    height:auto;
+    overflow:visible;
+  }
+
+  .camera-wrap {
+    aspect-ratio:16/10;
+    flex:none;
+  }
+
+  .person-counter {
+    display:flex;
+  }
+
+  .camera-section .notice {
+    display:block;
+  }
+
+  .camera-actions {
+    grid-template-columns:repeat(4,minmax(0,1fr));
+  }
+
+  .icon-btn {
+    height:46px;
+    font-size:24px;
+  }
+
+  .extra-camera-actions {
+    gap:18px;
+  }
+
+  .extra-camera-actions .icon-btn {
+    width:55px;
+    height:45px;
+  }
+
+  .side-panel .stats {
+    grid-template-columns:repeat(3,1fr);
+  }
+
+  .history-item {
+    flex-direction:row;
+  }
+}
+
+@media (max-width:380px) {
+  .logo {
+    font-size:16px;
+  }
+
+  .status {
+    font-size:9px;
+    padding:6px 7px;
+  }
+
+  .section {
+    padding:10px;
+  }
+
+  .icon-btn {
+    height:42px;
+    font-size:21px;
+  }
+}
 </style>
 </head>
 
@@ -416,21 +821,33 @@ main > .section:not(.camera-section) .stats {
 
 <header>
   <div class="logo">SMART <span>CCTV AI</span></div>
+
+  <div class="human-top">
+    👤 HUMAN DETECTED:
+    <strong id="personCountTop">0</strong>
+  </div>
+
   <div id="status" class="status">● OFFLINE</div>
 </header>
 
 <main>
 
+<!-- KAMERA -->
+
 <section class="section camera-section">
+
   <div class="section-title">LIVE CAMERA MONITOR</div>
 
   <div class="camera-wrap">
+
     <video id="camera" autoplay playsinline muted></video>
-    <button id="landscapeBtn" class="landscape-btn">
-  ⛶ Landscape
-    </button>
+
     <canvas id="trackingCanvas"></canvas>
     <canvas id="motionCanvas"></canvas>
+
+    <button id="landscapeBtn" class="landscape-btn">
+      ⛶ Landscape
+    </button>
 
     <div id="placeholder" class="camera-placeholder">
       <div class="cam-icon">📹</div>
@@ -440,17 +857,57 @@ main > .section:not(.camera-section) .stats {
 
     <div class="camera-label">CAM 01 • AI LIVE</div>
     <div id="recLabel" class="rec-label">● REC</div>
+
   </div>
+
+  <!-- KONTROL UTAMA -->
 
   <div class="camera-actions">
-    <button id="startCamera" class="primary">▶ MULAI KAMERA</button>
-    <button id="stopCamera" class="danger" disabled>■ MATIKAN KAMERA</button>
-    <button id="startMonitor" class="success" disabled>◉ MULAI MONITORING</button>
-    <button id="stopMonitor" class="secondary" disabled>Ⅱ BERHENTI MONITORING</button>
+
+    <button id="startCamera"
+      class="primary icon-btn"
+      aria-label="Mulai kamera"
+      title="Mulai kamera">▶</button>
+
+    <button id="stopMonitor"
+      class="secondary icon-btn"
+      aria-label="Berhenti monitoring"
+      title="Berhenti monitoring"
+      disabled>Ⅱ</button>
+
+    <button id="stopCamera"
+      class="danger icon-btn"
+      aria-label="Matikan kamera"
+      title="Matikan kamera"
+      disabled>■</button>
+
+    <button id="startMonitor"
+      class="success icon-btn"
+      aria-label="Mulai monitoring"
+      title="Mulai monitoring"
+      disabled>●</button>
+
   </div>
 
-  <button id="switchCamera" class="secondary full" disabled>↻ GANTI KAMERA</button>
-  <button id="testPhoto" class="secondary full" disabled>📸 AMBIL FOTO MANUAL</button>
+  <!-- KONTROL TAMBAHAN -->
+
+  <div class="extra-camera-actions">
+
+    <button id="switchCamera"
+      class="secondary icon-btn"
+      aria-label="Ganti kamera"
+      title="Ganti kamera"
+      disabled>↻</button>
+
+    <button id="testPhoto"
+      class="secondary icon-btn"
+      aria-label="Ambil foto manual"
+      title="Ambil foto manual"
+      disabled>📷</button>
+
+  </div>
+
+  <!-- STATUS AI -->
 
   <div class="ai-status">
     <span id="aiDot" class="ai-dot"></span>
@@ -463,108 +920,180 @@ main > .section:not(.camera-section) .stats {
   </div>
 
   <div style="margin-top:13px" class="notice">
-    <strong>Status:</strong> <span id="cameraMessage">Menunggu kamera.</span>
+    <strong>Status:</strong>
+    <span id="cameraMessage">Menunggu kamera.</span>
     <br>
     AI mendeteksi objek manusia dan menampilkan kotak pelacakan pada layar.
   </div>
+
 </section>
 
-<section class="section">
-  <div class="section-title">STATISTIK PEMANTAUAN</div>
-  <div class="stats">
-    <div class="stat">
-      <strong id="motionCount" class="red">0</strong>
-      <small>KEJADIAN</small>
+<!-- PANEL KANAN -->
+
+<aside class="side-panel">
+
+  <!-- STATISTIK -->
+
+  <section class="section">
+
+    <div class="section-title">STATISTIK PEMANTAUAN</div>
+
+    <div class="stats">
+
+      <div class="stat">
+        <strong id="motionCount" class="red">0</strong>
+        <small>KEJADIAN</small>
+      </div>
+
+      <div class="stat">
+        <strong id="photoCount" class="blue">0</strong>
+        <small>FOTO</small>
+      </div>
+
+      <div class="stat">
+        <strong id="videoCount" class="green">0</strong>
+        <small>VIDEO</small>
+      </div>
+
     </div>
-    <div class="stat">
-      <strong id="photoCount" class="blue">0</strong>
-      <small>FOTO</small>
+
+  </section>
+
+  <!-- PENGATURAN -->
+
+  <section class="section">
+
+    <div class="section-title">PENGATURAN CCTV AI</div>
+
+    <div class="setting">
+
+      <div class="setting-top">
+        <span>Sensitivitas deteksi gerakan</span>
+        <strong id="sensitivityValue">50%</strong>
+      </div>
+
+      <input id="sensitivity"
+        type="range"
+        min="1"
+        max="100"
+        value="50">
+
+      <div class="setting-top">
+        <small>Rendah</small>
+        <small>Tinggi</small>
+      </div>
+
     </div>
-    <div class="stat">
-      <strong id="videoCount" class="green">0</strong>
-      <small>VIDEO</small>
+
+    <div class="setting">
+
+      <div class="setting-top">
+        <span>Kepekaan AI manusia</span>
+        <strong id="confidenceValue">55%</strong>
+      </div>
+
+      <input id="confidence"
+        type="range"
+        min="20"
+        max="90"
+        value="55">
+
+      <div class="setting-top">
+        <small>Lebih sensitif</small>
+        <small>Lebih selektif</small>
+      </div>
+
     </div>
-  </div>
-</section>
 
-<section class="section">
-  <div class="section-title">PENGATURAN CCTV AI</div>
+    <div class="setting">
 
-  <div class="setting">
-    <div class="setting-top">
-      <span>Sensitivitas deteksi gerakan</span>
-      <strong id="sensitivityValue">50%</strong>
+      <div class="setting-top">
+        <span>Durasi rekaman setelah deteksi berhenti</span>
+        <strong id="durationValue">8 detik</strong>
+      </div>
+
+      <input id="duration"
+        type="range"
+        min="3"
+        max="30"
+        value="8">
+
     </div>
-    <input id="sensitivity" type="range" min="1" max="100" value="50">
-    <div class="setting-top">
-      <small>Rendah</small>
-      <small>Tinggi</small>
+
+    <div class="switch-row">
+      <span>🔔 Notifikasi browser</span>
+      <input id="notifications"
+        class="switch"
+        type="checkbox"
+        checked>
     </div>
-  </div>
 
-  <div class="setting">
-    <div class="setting-top">
-      <span>Kepekaan AI manusia</span>
-      <strong id="confidenceValue">55%</strong>
+    <div class="switch-row">
+      <span>🔊 Alarm suara</span>
+      <input id="soundAlarm"
+        class="switch"
+        type="checkbox"
+        checked>
     </div>
-    <input id="confidence" type="range" min="20" max="90" value="55">
-    <div class="setting-top">
-      <small>Lebih sensitif</small>
-      <small>Lebih selektif</small>
+
+    <div class="switch-row">
+      <span>📸 Foto otomatis</span>
+      <input id="autoPhoto"
+        class="switch"
+        type="checkbox"
+        checked>
     </div>
-  </div>
 
-  <div class="setting">
-    <div class="setting-top">
-      <span>Durasi rekaman setelah deteksi berhenti</span>
-      <strong id="durationValue">8 detik</strong>
+    <div class="switch-row">
+      <span>🎥 Video otomatis</span>
+      <input id="autoVideo"
+        class="switch"
+        type="checkbox"
+        checked>
     </div>
-    <input id="duration" type="range" min="3" max="30" value="8">
-  </div>
 
-  <div class="switch-row">
-    <span>🔔 Notifikasi browser</span>
-    <input id="notifications" class="switch" type="checkbox" checked>
-  </div>
+    <div class="switch-row">
+      <span>🌙 Mode malam dashboard</span>
+      <input id="nightMode"
+        class="switch"
+        type="checkbox">
+    </div>
 
-  <div class="switch-row">
-    <span>🔊 Alarm suara</span>
-    <input id="soundAlarm" class="switch" type="checkbox" checked>
-  </div>
+    <button id="clearHistory" class="danger full">
+      HAPUS SEMUA RIWAYAT
+    </button>
 
-  <div class="switch-row">
-    <span>📸 Foto otomatis</span>
-    <input id="autoPhoto" class="switch" type="checkbox" checked>
-  </div>
+  </section>
 
-  <div class="switch-row">
-    <span>🎥 Video otomatis</span>
-    <input id="autoVideo" class="switch" type="checkbox" checked>
-  </div>
+  <!-- RIWAYAT -->
 
-  <div class="switch-row">
-    <span>🌙 Mode malam dashboard</span>
-    <input id="nightMode" class="switch" type="checkbox">
-  </div>
+  <section class="section history-section">
 
-  <button id="clearHistory" class="danger full">HAPUS SEMUA RIWAYAT</button>
-</section>
+    <div class="section-title">RIWAYAT KEJADIAN</div>
 
-<section class="section history-section">
-  <div class="section-title">RIWAYAT KEJADIAN</div>
-  <div id="history">
-    <div class="empty">Belum ada rekaman kejadian.</div>
-  </div>
-</section>
+    <div id="history">
+      <div class="empty">Belum ada rekaman kejadian.</div>
+    </div>
+
+  </section>
+
+</aside>
 
 </main>
 
 <div class="footer">
   SMART CCTV AI • HUMAN DETECTION & TRACKING
 </div>
+
 <div id="toast"></div>
 
 <script>
+"use strict";
+
+/* =================================
+   VARIABLES
+================================= */
+
 const $ = id => document.getElementById(id);
 
 let stream = null;
@@ -577,12 +1106,14 @@ let previousFrame = null;
 let model = null;
 let aiTimer = null;
 let aiBusy = false;
+
 let trackingCanvas = $("trackingCanvas");
 let trackingCtx = trackingCanvas.getContext("2d");
 
 let trackers = [];
 let nextPersonId = 1;
 let visiblePeople = 0;
+
 let lastHumanTime = 0;
 let lastHumanEventTime = 0;
 
@@ -607,26 +1138,42 @@ let lastMotionTime = 0;
 
 const video = $("camera");
 const motionCanvas = $("motionCanvas");
+
 const motionCtx = motionCanvas.getContext("2d", {
   willReadFrequently:true
 });
+
+/* =================================
+   BASIC FUNCTIONS
+================================= */
 
 function toast(message) {
   const el = $("toast");
   el.textContent = message;
   el.style.display = "block";
+
   clearTimeout(el.timer);
-  el.timer = setTimeout(() => el.style.display = "none", 2800);
+
+  el.timer = setTimeout(() => {
+    el.style.display = "none";
+  }, 2800);
 }
 
-function setAIStatus(message, state="") {
+function setAIStatus(message,state="") {
   $("aiStatus").textContent = message;
   $("aiDot").className = "ai-dot " + state;
 }
 
 function setStatus(active) {
-  $("status").textContent = active ? "● MONITORING" : "● OFFLINE";
-  $("status").classList.toggle("active", active);
+  $("status").textContent =
+    active ? "● MONITORING" : "● OFFLINE";
+
+  $("status").classList.toggle("active",active);
+}
+
+function updatePersonCounter(count) {
+  $("personCount").textContent = count;
+  $("personCountTop").textContent = count;
 }
 
 function updateStats() {
@@ -635,14 +1182,22 @@ function updateStats() {
   $("videoCount").textContent = videoTotal;
 }
 
+/* =================================
+   INDEXED DATABASE
+================================= */
+
 function openDatabase() {
-  return new Promise((resolve, reject) => {
-    const request = indexedDB.open("SmartCCTVDatabase", 1);
+  return new Promise((resolve,reject) => {
+
+    const request = indexedDB.open(
+      "SmartCCTVDatabase",1
+    );
 
     request.onupgradeneeded = event => {
       const database = event.target.result;
+
       if (!database.objectStoreNames.contains("events")) {
-        database.createObjectStore("events", {
+        database.createObjectStore("events",{
           keyPath:"id",
           autoIncrement:true
         });
@@ -655,58 +1210,98 @@ function openDatabase() {
     };
 
     request.onerror = () => reject(request.error);
+
   });
 }
 
 function saveEvent(data) {
-  return new Promise((resolve, reject) => {
-    if (!db) return reject(new Error("Database belum siap."));
-    const transaction = db.transaction("events", "readwrite");
+  return new Promise((resolve,reject) => {
+
+    if (!db) {
+      return reject(new Error("Database belum siap."));
+    }
+
+    const transaction = db.transaction(
+      "events","readwrite"
+    );
+
     transaction.objectStore("events").add(data);
+
     transaction.oncomplete = resolve;
     transaction.onerror = () => reject(transaction.error);
+
   });
 }
 
 function getEvents() {
-  return new Promise((resolve, reject) => {
-    const transaction = db.transaction("events", "readonly");
-    const request = transaction.objectStore("events").getAll();
+  return new Promise((resolve,reject) => {
+
+    if (!db) {
+      return reject(new Error("Database belum siap."));
+    }
+
+    const transaction = db.transaction(
+      "events","readonly"
+    );
+
+    const request = transaction
+      .objectStore("events")
+      .getAll();
 
     request.onsuccess = () => {
-      resolve(request.result.sort((a,b) => b.id-a.id));
+      resolve(
+        request.result.sort((a,b) => b.id-a.id)
+      );
     };
 
     request.onerror = () => reject(request.error);
+
   });
 }
 
 function deleteEvent(id) {
-  return new Promise((resolve, reject) => {
-    const transaction = db.transaction("events", "readwrite");
+  return new Promise((resolve,reject) => {
+
+    const transaction = db.transaction(
+      "events","readwrite"
+    );
+
     transaction.objectStore("events").delete(id);
+
     transaction.oncomplete = resolve;
     transaction.onerror = () => reject(transaction.error);
+
   });
 }
 
 function clearEvents() {
-  return new Promise((resolve, reject) => {
-    const transaction = db.transaction("events", "readwrite");
+  return new Promise((resolve,reject) => {
+
+    const transaction = db.transaction(
+      "events","readwrite"
+    );
+
     transaction.objectStore("events").clear();
+
     transaction.oncomplete = resolve;
     transaction.onerror = () => reject(transaction.error);
+
   });
 }
 
 function formatDate(timestamp) {
-  return new Date(timestamp).toLocaleString("id-ID", {
+  return new Date(timestamp).toLocaleString("id-ID",{
     dateStyle:"medium",
     timeStyle:"medium"
   });
 }
 
+/* =================================
+   HISTORY
+================================= */
+
 async function renderHistory() {
+
   const container = $("history");
   const events = await getEvents();
 
@@ -714,18 +1309,26 @@ async function renderHistory() {
     e.type === "motion" || e.type === "human"
   ).length;
 
-  photoTotal = events.filter(e => e.type === "photo").length;
-  videoTotal = events.filter(e => e.type === "video").length;
+  photoTotal = events.filter(e =>
+    e.type === "photo"
+  ).length;
+
+  videoTotal = events.filter(e =>
+    e.type === "video"
+  ).length;
+
   updateStats();
 
   if (!events.length) {
-    container.innerHTML = '<div class="empty">Belum ada rekaman kejadian.</div>';
+    container.innerHTML =
+      '<div class="empty">Belum ada rekaman kejadian.</div>';
     return;
   }
 
   container.innerHTML = "";
 
   for (const item of events) {
+
     const row = document.createElement("div");
     row.className = "history-item";
 
@@ -733,12 +1336,20 @@ async function renderHistory() {
     thumb.className = "history-thumb";
 
     if (item.type === "photo" && item.blob) {
+
       const img = document.createElement("img");
+
       img.src = URL.createObjectURL(item.blob);
       img.className = "history-thumb";
-      img.onload = () => URL.revokeObjectURL(img.src);
+
+      img.onload = () => {
+        URL.revokeObjectURL(img.src);
+      };
+
       thumb.replaceWith(img);
+
     } else {
+
       thumb.textContent =
         item.type === "video" ? "🎥" :
         item.type === "human" ? "👤" : "🚨";
@@ -747,12 +1358,14 @@ async function renderHistory() {
       thumb.style.alignItems = "center";
       thumb.style.justifyContent = "center";
       thumb.style.fontSize = "25px";
+
     }
 
     const info = document.createElement("div");
     info.className = "history-info";
 
     const name = document.createElement("strong");
+
     name.textContent =
       item.type === "photo" ? "📸 Foto kejadian" :
       item.type === "video" ? "🎥 Video kejadian" :
@@ -766,89 +1379,131 @@ async function renderHistory() {
     buttons.className = "history-buttons";
 
     if (item.blob) {
+
       const download = document.createElement("button");
+
       download.className = "primary";
       download.textContent = "DOWNLOAD";
 
       download.onclick = () => {
+
         const url = URL.createObjectURL(item.blob);
         const a = document.createElement("a");
+
         a.href = url;
-        a.download = item.type + "-" + item.time +
+
+        a.download =
+          item.type + "-" + item.time +
           (item.type === "photo" ? ".jpg" : ".webm");
+
         a.click();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+        setTimeout(() => {
+          URL.revokeObjectURL(url);
+        },1000);
+
       };
 
       buttons.appendChild(download);
 
       if (item.type === "video") {
+
         const play = document.createElement("button");
+
         play.className = "secondary";
         play.textContent = "PUTAR";
 
         play.onclick = () => {
+
           const url = URL.createObjectURL(item.blob);
           const win = window.open();
 
           if (win) {
+
             const player = win.document.createElement("video");
+
             player.controls = true;
             player.autoplay = true;
             player.src = url;
             player.style.width = "100%";
+
             win.document.body.style.margin = "0";
             win.document.body.style.background = "#000";
             win.document.body.appendChild(player);
+
+            player.onended = () => {
+              URL.revokeObjectURL(url);
+            };
+
           } else {
             URL.revokeObjectURL(url);
             toast("Izinkan pop-up untuk memutar video.");
           }
+
         };
 
         buttons.appendChild(play);
+
       }
+
     }
 
     const remove = document.createElement("button");
+
     remove.className = "danger";
     remove.textContent = "HAPUS";
 
     remove.onclick = async () => {
+
       if (confirm("Hapus kejadian ini?")) {
         await deleteEvent(item.id);
-        renderHistory();
+        await renderHistory();
       }
+
     };
 
     buttons.appendChild(remove);
-    info.append(name, date, buttons);
-    row.append(thumb, info);
+
+    info.append(name,date,buttons);
+    row.append(thumb,info);
+
     container.appendChild(row);
+
   }
+
 }
 
-/* =========================
+/* =================================
    CAMERA
-========================= */
+================================= */
 
 async function startCamera() {
+
   try {
+
     if (!navigator.mediaDevices ||
         !navigator.mediaDevices.getUserMedia) {
-      throw new Error("Gunakan Chrome melalui HTTPS untuk mengakses kamera.");
+
+      throw new Error(
+        "Gunakan Chrome melalui HTTPS untuk mengakses kamera."
+      );
+
     }
 
     stream = await navigator.mediaDevices.getUserMedia({
+
       audio:false,
+
       video:{
         facingMode:{ideal:facingMode},
         width:{ideal:1280},
         height:{ideal:720}
       }
+
     });
 
     video.srcObject = stream;
+
     await video.play();
 
     $("placeholder").style.display = "none";
@@ -860,25 +1515,38 @@ async function startCamera() {
     $("switchCamera").disabled = false;
     $("testPhoto").disabled = false;
 
-    $("cameraMessage").textContent = "Kamera berhasil diaktifkan.";
+    $("cameraMessage").textContent =
+      "Kamera berhasil diaktifkan.";
 
     toast("Kamera berhasil diaktifkan.");
-  } catch (error) {
+
+  } catch(error) {
+
     toast("Gagal membuka kamera: " + error.message);
+
     $("cameraMessage").textContent = error.message;
+
   }
+
 }
 
 function stopCamera() {
+
   stopMonitoring();
 
   if (stream) {
-    stream.getTracks().forEach(track => track.stop());
+
+    stream.getTracks().forEach(track => {
+      track.stop();
+    });
+
     stream = null;
+
   }
 
   video.srcObject = null;
   video.style.display = "none";
+
   trackingCanvas.style.display = "none";
   $("placeholder").style.display = "block";
 
@@ -889,124 +1557,164 @@ function stopCamera() {
   $("testPhoto").disabled = true;
 
   $("cameraMessage").textContent = "Kamera dimatikan.";
+
 }
 
 async function switchCamera() {
+
   const wasMonitoring = monitoring;
 
-  if (wasMonitoring) stopMonitoring();
+  if (wasMonitoring) {
+    stopMonitoring();
+  }
 
   if (stream) {
     stream.getTracks().forEach(track => track.stop());
   }
 
   stream = null;
-  facingMode = facingMode === "environment" ? "user" : "environment";
+
+  facingMode =
+    facingMode === "environment" ? "user" : "environment";
 
   await startCamera();
 
   if (wasMonitoring && stream) {
     await startMonitoring();
   }
+
 }
 
-/* =========================
+/* =================================
    AI MODEL
-========================= */
+================================= */
 
 async function loadAI() {
+
   if (model) return model;
 
-  setAIStatus("Memuat model AI... tunggu sebentar.", "loading");
+  setAIStatus(
+    "Memuat model AI... tunggu sebentar.",
+    "loading"
+  );
 
   try {
+
     await tf.ready();
 
     model = await cocoSsd.load({
       base:"lite_mobilenet_v2"
     });
 
-    setAIStatus("AI siap mendeteksi manusia.", "ready");
+    setAIStatus(
+      "AI siap mendeteksi manusia.",
+      "ready"
+    );
+
     return model;
-  } catch (error) {
-    setAIStatus("AI gagal dimuat. Periksa internet lalu coba lagi.", "error");
+
+  } catch(error) {
+
+    setAIStatus(
+      "AI gagal dimuat. Periksa internet lalu coba lagi.",
+      "error"
+    );
+
     throw error;
+
   }
+
 }
 
-/* =========================
+/* =================================
    HUMAN TRACKING
-========================= */
+================================= */
 
 function centerOf(box) {
+
   return {
-    x:box[0] + box[2] / 2,
-    y:box[1] + box[3] / 2
+    x:box[0] + box[2]/2,
+    y:box[1] + box[3]/2
   };
+
 }
 
-function distance(a, b) {
-  return Math.hypot(a.x - b.x, a.y - b.y);
+function distance(a,b) {
+  return Math.hypot(a.x-b.x,a.y-b.y);
 }
 
 function updateTrackers(detections) {
+
   const now = Date.now();
   const used = new Set();
 
-  // Tandai tracker yang belum ditemukan pada frame terbaru.
   trackers.forEach(t => t.missed++);
 
   for (const detection of detections) {
+
     const center = centerOf(detection.bbox);
+
     let best = null;
     let bestDistance = Infinity;
 
     for (const tracker of trackers) {
+
       if (used.has(tracker.id)) continue;
 
-      const d = distance(center, tracker.center);
+      const d = distance(center,tracker.center);
 
-      // Batas jarak pencocokan posisi.
       if (d < bestDistance && d < 130) {
         best = tracker;
         bestDistance = d;
       }
+
     }
 
     if (best) {
+
       best.center = center;
       best.box = detection.bbox;
       best.score = detection.score;
       best.missed = 0;
       best.lastSeen = now;
+
       used.add(best.id);
       detection.trackId = best.id;
+
     } else {
+
       const tracker = {
+
         id:nextPersonId++,
         center:center,
         box:detection.bbox,
         score:detection.score,
         missed:0,
         lastSeen:now
+
       };
 
       trackers.push(tracker);
       used.add(tracker.id);
+
       detection.trackId = tracker.id;
+
     }
+
   }
 
-  // Hapus tracker yang terlalu lama tidak terlihat.
   trackers = trackers.filter(t => t.missed <= 7);
 
   visiblePeople = detections.length;
-  $("personCount").textContent = visiblePeople;
+
+  updatePersonCounter(visiblePeople);
 
   return detections;
+
 }
 
 function drawTracking(detections) {
+
   const width = video.videoWidth;
   const height = video.videoHeight;
 
@@ -1014,68 +1722,81 @@ function drawTracking(detections) {
 
   if (trackingCanvas.width !== width ||
       trackingCanvas.height !== height) {
+
     trackingCanvas.width = width;
     trackingCanvas.height = height;
+
   }
 
-  trackingCtx.clearRect(0, 0, width, height);
+  trackingCtx.clearRect(0,0,width,height);
 
   for (const item of detections) {
+
     const [x,y,w,h] = item.bbox;
     const id = item.trackId;
 
-    trackingCtx.lineWidth = Math.max(3, width / 400);
+    trackingCtx.lineWidth = Math.max(3,width/400);
     trackingCtx.strokeStyle = "#18e89a";
     trackingCtx.fillStyle = "#18e89a";
 
     trackingCtx.strokeRect(x,y,w,h);
 
     const label = "PERSON #" + id;
-    const fontSize = Math.max(16, width / 45);
+    const fontSize = Math.max(16,width/45);
 
-    trackingCtx.font = "bold " + fontSize + "px Arial";
+    trackingCtx.font =
+      "bold " + fontSize + "px Arial";
 
-    const labelWidth = trackingCtx.measureText(label).width + 16;
+    const labelWidth =
+      trackingCtx.measureText(label).width + 16;
+
     const labelHeight = fontSize + 12;
-    const labelY = Math.max(0, y - labelHeight);
+    const labelY = Math.max(0,y-labelHeight);
 
     trackingCtx.fillRect(
-      x,
-      labelY,
-      labelWidth,
-      labelHeight
+      x,labelY,labelWidth,labelHeight
     );
 
     trackingCtx.fillStyle = "#06140f";
+
     trackingCtx.fillText(
       label,
-      x + 8,
-      labelY + fontSize
+      x+8,
+      labelY+fontSize
     );
 
     trackingCtx.fillStyle = "#18e89a";
+
     trackingCtx.beginPath();
+
     trackingCtx.arc(
-      x + w / 2,
-      y + h / 2,
-      Math.max(4, width / 180),
+      x+w/2,
+      y+h/2,
+      Math.max(4,width/180),
       0,
-      Math.PI * 2
+      Math.PI*2
     );
+
     trackingCtx.fill();
+
   }
+
 }
 
 async function runAIDetection() {
+
   if (!monitoring || !model || !stream || aiBusy) return;
 
   aiBusy = true;
 
   try {
+
     if (video.readyState >= 2) {
+
       const predictions = await model.detect(video);
 
-      const confidence = Number($("confidence").value) / 100;
+      const confidence =
+        Number($("confidence").value)/100;
 
       const people = predictions.filter(item =>
         item.class === "person" &&
@@ -1083,97 +1804,143 @@ async function runAIDetection() {
       );
 
       const tracked = updateTrackers(people);
+
       drawTracking(tracked);
 
       if (tracked.length > 0) {
+
         humanDetected(tracked.length);
+
       } else {
-        $("personCount").textContent = "0";
+
+        updatePersonCounter(0);
+
       }
+
     }
-  } catch (error) {
-    console.error("AI detection error:", error);
+
+  } catch(error) {
+
+    console.error("AI detection error:",error);
+
   } finally {
+
     aiBusy = false;
+
   }
+
 }
 
 function startAIDetection() {
+
   trackingCanvas.style.display = "block";
 
-  if (aiTimer) clearInterval(aiTimer);
+  if (aiTimer) {
+    clearInterval(aiTimer);
+  }
 
-  // Interval dibuat agak longgar agar ponsel tidak terlalu terbebani.
-  aiTimer = setInterval(runAIDetection, 350);
+  aiTimer = setInterval(runAIDetection,350);
+
 }
 
 function stopAIDetection() {
+
   if (aiTimer) {
+
     clearInterval(aiTimer);
     aiTimer = null;
+
   }
 
   aiBusy = false;
+
   trackers = [];
   visiblePeople = 0;
   nextPersonId = 1;
 
-  $("personCount").textContent = "0";
+  updatePersonCounter(0);
 
   trackingCtx.clearRect(
-    0, 0,
+    0,
+    0,
     trackingCanvas.width,
     trackingCanvas.height
   );
 
   trackingCanvas.style.display = "none";
+
 }
 
-/* =========================
-   PHOTO & ALARM
-========================= */
+/* =================================
+   PHOTO
+================================= */
 
 function takePhoto() {
+
   if (!stream || video.readyState < 2) {
+
     toast("Kamera belum siap.");
     return;
+
   }
 
   const photoCanvas = document.createElement("canvas");
+
   photoCanvas.width = video.videoWidth;
   photoCanvas.height = video.videoHeight;
 
   const photoCtx = photoCanvas.getContext("2d");
-  photoCtx.drawImage(video, 0, 0);
 
-  // Sertakan kotak tracking jika sedang aktif.
+  photoCtx.drawImage(video,0,0);
+
   if (monitoring && trackingCanvas.width) {
+
     photoCtx.drawImage(
       trackingCanvas,
-      0, 0,
+      0,
+      0,
       photoCanvas.width,
       photoCanvas.height
     );
+
   }
 
   photoCanvas.toBlob(async blob => {
+
     if (!blob) return;
 
-    await saveEvent({
-      type:"photo",
-      time:Date.now(),
-      blob
-    });
+    try {
 
-    await renderHistory();
-    toast("Foto berhasil disimpan.");
-  }, "image/jpeg", 0.88);
+      await saveEvent({
+        type:"photo",
+        time:Date.now(),
+        blob
+      });
+
+      await renderHistory();
+
+      toast("Foto berhasil disimpan.");
+
+    } catch(error) {
+
+      toast("Gagal menyimpan foto.");
+
+    }
+
+  },"image/jpeg",0.88);
+
 }
 
+/* =================================
+   ALARM & NOTIFICATION
+================================= */
+
 function playAlarm() {
+
   if (!$("soundAlarm").checked) return;
 
   try {
+
     audioContext = audioContext || new (
       window.AudioContext || window.webkitAudioContext
     )();
@@ -1192,99 +1959,141 @@ function playAlarm() {
     gain.connect(audioContext.destination);
 
     oscillator.start();
-    oscillator.stop(audioContext.currentTime + 0.25);
-  } catch(e) {}
+
+    oscillator.stop(
+      audioContext.currentTime + 0.25
+    );
+
+  } catch(error) {}
+
 }
 
 function sendNotification(message) {
+
   if (!$("notifications").checked) return;
+
   if (!("Notification" in window)) return;
+
   if (Notification.permission !== "granted") return;
 
   try {
-    new Notification("SMART CCTV AI", {
+
+    new Notification("SMART CCTV AI",{
       body:message,
       tag:"smart-cctv-human"
     });
-  } catch(e) {}
+
+  } catch(error) {}
+
 }
 
-/* =========================
+/* =================================
    HUMAN DETECTED
-========================= */
+================================= */
 
 async function humanDetected(count) {
+
   const now = Date.now();
+
   lastHumanTime = now;
 
   $("cameraMessage").textContent =
     count + " manusia terdeteksi oleh AI.";
 
-  // Catat kejadian manusia maksimal satu kali per 10 detik.
-  if (now - lastHumanEventTime > 10000) {
+  if (now-lastHumanEventTime > 10000) {
+
     lastHumanEventTime = now;
 
-    await saveEvent({
-      type:"human",
-      time:now,
-      count:count
-    });
+    try {
+
+      await saveEvent({
+        type:"human",
+        time:now,
+        count:count
+      });
+
+      await renderHistory();
+
+    } catch(error) {
+
+      console.error(error);
+
+    }
 
     playAlarm();
+
     sendNotification(
       count + " manusia terdeteksi oleh kamera CCTV."
     );
 
-    await renderHistory();
   }
 
-  // Foto otomatis maksimal satu kali per 12 detik.
   if ($("autoPhoto").checked &&
-      now - lastPhotoTime > 12000) {
+      now-lastPhotoTime > 12000) {
+
     lastPhotoTime = now;
     takePhoto();
+
   }
 
   if ($("autoVideo").checked) {
+
     if (!recording) {
       startRecording();
     }
 
     if (recording) {
+
       clearTimeout(stopTimer);
 
       stopTimer = setTimeout(() => {
-        if (Date.now() - lastHumanTime >=
-            Number($("duration").value) * 1000) {
+
+        if (
+          Date.now()-lastHumanTime >=
+          Number($("duration").value)*1000
+        ) {
+
           stopRecording();
+
         }
-      }, Number($("duration").value) * 1000);
+
+      },Number($("duration").value)*1000);
+
     }
+
   }
+
 }
 
-/* =========================
+/* =================================
    MOTION DETECTION
-========================= */
+================================= */
 
 function motionDetected() {
+
   const now = Date.now();
+
   lastMotionTime = now;
 
-  if (now - lastPhotoTime > 12000) {
+  if (now-lastPhotoTime > 12000) {
+
     lastPhotoTime = now;
 
     saveEvent({
       type:"motion",
       time:now
-    }).then(renderHistory);
+    }).then(renderHistory).catch(console.error);
 
     playAlarm();
-    sendNotification("Gerakan terdeteksi oleh kamera!");
+
+    sendNotification(
+      "Gerakan terdeteksi oleh kamera!"
+    );
 
     if ($("autoPhoto").checked) {
       takePhoto();
     }
+
   }
 
   if ($("autoVideo").checked && !recording) {
@@ -1292,119 +2101,173 @@ function motionDetected() {
   }
 
   if (recording) {
+
     clearTimeout(stopTimer);
 
     stopTimer = setTimeout(() => {
-      if (Date.now() - lastMotionTime >=
-          Number($("duration").value) * 1000) {
+
+      if (
+        Date.now()-lastMotionTime >=
+        Number($("duration").value)*1000
+      ) {
+
         stopRecording();
+
       }
-    }, Number($("duration").value) * 1000);
+
+    },Number($("duration").value)*1000);
+
   }
 
-  $("cameraMessage").textContent = "GERAKAN TERDETEKSI!";
+  $("cameraMessage").textContent =
+    "GERAKAN TERDETEKSI!";
+
 }
 
 function detectMotion() {
+
   if (!monitoring || !stream) return;
 
   if (video.readyState >= 2) {
+
     const width = 160;
     const height = 120;
 
     motionCanvas.width = width;
     motionCanvas.height = height;
 
-    motionCtx.drawImage(video, 0, 0, width, height);
+    motionCtx.drawImage(
+      video,0,0,width,height
+    );
 
-    const image = motionCtx.getImageData(0, 0, width, height);
+    const image = motionCtx.getImageData(
+      0,0,width,height
+    );
+
     const data = image.data;
 
-    const current = new Uint8Array(width * height);
+    const current = new Uint8Array(width*height);
 
-    for (let i = 0, p = 0; i < data.length; i += 4, p++) {
-      current[p] = (
-        data[i] * 0.299 +
-        data[i+1] * 0.587 +
-        data[i+2] * 0.114
-      );
+    for (let i=0,p=0;i<data.length;i+=4,p++) {
+
+      current[p] =
+        data[i]*0.299 +
+        data[i+1]*0.587 +
+        data[i+2]*0.114;
+
     }
 
     if (previousFrame) {
+
       let changed = 0;
       let checked = 0;
 
-      for (let i = 0; i < current.length; i += 3) {
+      for (let i=0;i<current.length;i+=3) {
+
         const difference = Math.abs(
-          current[i] - previousFrame[i]
+          current[i]-previousFrame[i]
         );
 
-        if (difference > 25) changed++;
+        if (difference>25) changed++;
+
         checked++;
+
       }
 
-      const ratio = changed / checked;
-      const sensitivity = Number($("sensitivity").value);
-      const threshold = 0.16 - (sensitivity * 0.00135);
+      const ratio = changed/checked;
 
-      if (ratio > threshold) {
+      const sensitivity =
+        Number($("sensitivity").value);
+
+      const threshold =
+        0.16-(sensitivity*0.00135);
+
+      if (ratio>threshold) {
+
         motionDetected();
-      } else if (Date.now() - lastMotionTime > 2500 &&
-                 visiblePeople === 0) {
+
+      } else if (
+        Date.now()-lastMotionTime>2500 &&
+        visiblePeople===0
+      ) {
+
         $("cameraMessage").textContent =
           "Memantau area. Tidak ada gerakan.";
+
       }
+
     }
 
     previousFrame = current;
+
   }
 
   motionFrame = requestAnimationFrame(detectMotion);
+
 }
 
-/* =========================
+/* =================================
    VIDEO RECORDING
-   Video disusun dari kamera + kotak AI.
-========================= */
+================================= */
 
 function drawRecordingFrame() {
+
   if (!recording) return;
 
-  if (video.readyState >= 2) {
+  if (video.readyState>=2) {
+
     const width = video.videoWidth || 1280;
     const height = video.videoHeight || 720;
 
-    if (recordCanvas.width !== width ||
-        recordCanvas.height !== height) {
+    if (
+      recordCanvas.width!==width ||
+      recordCanvas.height!==height
+    ) {
+
       recordCanvas.width = width;
       recordCanvas.height = height;
+
     }
 
-    recordCtx.drawImage(video, 0, 0, width, height);
+    recordCtx.drawImage(
+      video,0,0,width,height
+    );
 
     if (monitoring && trackingCanvas.width) {
+
       recordCtx.drawImage(
         trackingCanvas,
-        0, 0,
-        width,
-        height
+        0,0,width,height
       );
+
     }
+
   }
 
-  recordDrawFrame = requestAnimationFrame(drawRecordingFrame);
+  recordDrawFrame =
+    requestAnimationFrame(drawRecordingFrame);
+
 }
 
 function startRecording() {
-  if (!stream) return;
 
-  if (!window.MediaRecorder ||
-      !recordCanvas.captureStream) {
-    toast("Perekaman video tidak didukung browser ini.");
+  if (!stream || recording) return;
+
+  if (
+    !window.MediaRecorder ||
+    !recordCanvas.captureStream
+  ) {
+
+    toast(
+      "Perekaman video tidak didukung browser ini."
+    );
+
     return;
+
   }
 
   try {
+
     const width = video.videoWidth || 1280;
     const height = video.videoHeight || 720;
 
@@ -1415,10 +2278,20 @@ function startRecording() {
 
     let mime = "";
 
-    if (MediaRecorder.isTypeSupported("video/webm;codecs=vp8")) {
+    if (
+      MediaRecorder.isTypeSupported(
+        "video/webm;codecs=vp8"
+      )
+    ) {
+
       mime = "video/webm;codecs=vp8";
-    } else if (MediaRecorder.isTypeSupported("video/webm")) {
+
+    } else if (
+      MediaRecorder.isTypeSupported("video/webm")
+    ) {
+
       mime = "video/webm";
+
     }
 
     recorder = new MediaRecorder(
@@ -1429,120 +2302,173 @@ function startRecording() {
     recordedChunks = [];
 
     recorder.ondataavailable = event => {
-      if (event.data && event.data.size > 0) {
+
+      if (event.data && event.data.size>0) {
         recordedChunks.push(event.data);
       }
+
     };
 
     recorder.onstop = async () => {
+
       if (recordedChunks.length) {
-        const blob = new Blob(recordedChunks, {
+
+        const blob = new Blob(recordedChunks,{
           type:recorder.mimeType || "video/webm"
         });
 
-        await saveEvent({
-          type:"video",
-          time:Date.now(),
-          blob
-        });
+        try {
 
-        await renderHistory();
-        toast("Video berhasil disimpan.");
+          await saveEvent({
+            type:"video",
+            time:Date.now(),
+            blob
+          });
+
+          await renderHistory();
+
+          toast("Video berhasil disimpan.");
+
+        } catch(error) {
+
+          toast("Gagal menyimpan video.");
+
+        }
+
       }
 
       if (recordStream) {
-        recordStream.getTracks().forEach(track => track.stop());
+
+        recordStream.getTracks().forEach(track => {
+          track.stop();
+        });
+
         recordStream = null;
+
       }
+
     };
 
     recording = true;
+
     recorder.start(1000);
 
     $("recLabel").classList.add("show");
 
     drawRecordingFrame();
+
     toast("Perekaman video dimulai.");
+
   } catch(error) {
+
     recording = false;
-    toast("Gagal merekam video: " + error.message);
+
+    toast(
+      "Gagal merekam video: " + error.message
+    );
+
   }
+
 }
 
 function stopRecording() {
+
   clearTimeout(stopTimer);
 
   if (recordDrawFrame) {
+
     cancelAnimationFrame(recordDrawFrame);
     recordDrawFrame = null;
+
   }
 
   if (recorder && recording) {
+
     recording = false;
+
     $("recLabel").classList.remove("show");
 
-    if (recorder.state !== "inactive") {
+    if (recorder.state!=="inactive") {
       recorder.stop();
     }
+
   }
+
 }
 
-/* =========================
+/* =================================
    START / STOP MONITORING
-========================= */
+================================= */
 
 async function startMonitoring() {
+
   if (!stream) {
+
     toast("Aktifkan kamera terlebih dahulu.");
     return;
+
   }
 
   if (monitoring) return;
 
   monitoring = true;
+
   previousFrame = null;
   lastMotionTime = Date.now();
 
   $("startMonitor").disabled = true;
   $("stopMonitor").disabled = false;
-  $("cameraMessage").textContent = "Memulai AI dan monitoring...";
+
+  $("cameraMessage").textContent =
+    "Memulai AI dan monitoring...";
 
   setStatus(true);
 
-  // Gerakan tetap berjalan meskipun model AI gagal dimuat.
   detectMotion();
 
   try {
+
     await loadAI();
 
     if (!monitoring) return;
 
     startAIDetection();
+
     $("cameraMessage").textContent =
       "AI aktif. Kamera sedang memantau manusia dan gerakan.";
 
     toast("AI Human Detection aktif.");
+
   } catch(error) {
+
     setAIStatus(
       "AI tidak aktif. Deteksi gerakan biasa tetap berjalan.",
       "error"
     );
 
-    toast("AI gagal dimuat. Periksa koneksi internet.");
+    toast(
+      "AI gagal dimuat. Periksa koneksi internet."
+    );
+
   }
+
 }
 
 function stopMonitoring() {
+
   monitoring = false;
 
   if (motionFrame) {
+
     cancelAnimationFrame(motionFrame);
     motionFrame = null;
+
   }
 
   stopAIDetection();
 
   clearTimeout(stopTimer);
+
   stopRecording();
 
   $("startMonitor").disabled = !stream;
@@ -1551,13 +2477,18 @@ function stopMonitoring() {
   setStatus(false);
 
   if (stream) {
-    $("cameraMessage").textContent = "Pemantauan dihentikan.";
+
+    $("cameraMessage").textContent =
+      "Pemantauan dihentikan.";
+
   }
+
 }
 
-/* =========================
-   BUTTONS & SETTINGS
-========================= */
+/*
+=================================
+   BUTTONS
+================================= */
 
 $("startCamera").onclick = startCamera;
 $("stopCamera").onclick = stopCamera;
@@ -1566,100 +2497,208 @@ $("startMonitor").onclick = startMonitoring;
 $("stopMonitor").onclick = stopMonitoring;
 $("testPhoto").onclick = takePhoto;
 
+/* =================================
+   SETTINGS
+================================= */
+
 $("sensitivity").oninput = event => {
+
   $("sensitivityValue").textContent =
-    event.target.value + "%";
+    event.target.value+"%";
+
 };
 
 $("confidence").oninput = event => {
+
   $("confidenceValue").textContent =
-    event.target.value + "%";
+    event.target.value+"%";
+
 };
 
 $("duration").oninput = event => {
+
   $("durationValue").textContent =
-    event.target.value + " detik";
+    event.target.value+" detik";
+
 };
 
 $("nightMode").onchange = event => {
+
   document.body.classList.toggle(
     "light",
     event.target.checked
   );
+
 };
 
-$("notifications").onchange = async event => {
-  if (event.target.checked &&
-      "Notification" in window) {
+/* NOTIFICATION PERMISSION */
 
-    if (Notification.permission === "default") {
+$("notifications").onchange = async event => {
+
+  if (
+    event.target.checked &&
+    "Notification" in window
+  ) {
+
+    if (Notification.permission==="default") {
+
       const permission =
         await Notification.requestPermission();
 
-      if (permission !== "granted") {
+      if (permission!=="granted") {
+
         event.target.checked = false;
-        toast("Izin notifikasi belum diberikan.");
+
+        toast(
+          "Izin notifikasi belum diberikan."
+        );
+
       }
-    } else if (Notification.permission === "denied") {
+
+    } else if (
+      Notification.permission==="denied"
+    ) {
+
       event.target.checked = false;
-      toast("Notifikasi diblokir browser.");
+
+      toast(
+        "Notifikasi diblokir browser."
+      );
+
     }
+
   }
+
 };
+
+/* =================================
+   CLEAR HISTORY
+================================= */
 
 $("clearHistory").onclick = async () => {
-  if (confirm("Yakin ingin menghapus semua riwayat foto dan video?")) {
+
+  if (
+    confirm(
+      "Yakin ingin menghapus semua riwayat foto dan video?"
+    )
+  ) {
+
     await clearEvents();
     await renderHistory();
+
     toast("Semua riwayat berhasil dihapus.");
+
   }
+
 };
 
-window.addEventListener("beforeunload", () => {
-  if (stream) {
-    stream.getTracks().forEach(track => track.stop());
+/* =================================
+   LANDSCAPE / PORTRAIT BUTTON
+================================= */
+
+$("landscapeBtn").addEventListener(
+  "click",
+  async () => {
+
+    const button = $("landscapeBtn");
+
+    const isLandscape =
+      document.body.classList.toggle("landscape-mode");
+
+    if (isLandscape) {
+
+      button.textContent = "↩ Portrait";
+
+      try {
+
+        if (
+          screen.orientation &&
+          screen.orientation.lock
+        ) {
+
+          await screen.orientation.lock("landscape");
+
+        }
+
+      } catch(error) {
+
+        console.log(
+          "Rotasi otomatis tidak didukung."
+        );
+
+        toast(
+          "Silakan putar HP secara manual."
+        );
+
+      }
+
+    } else {
+
+      button.textContent = "⛶ Landscape";
+
+      try {
+
+        if (
+          screen.orientation &&
+          screen.orientation.unlock
+        ) {
+
+          screen.orientation.unlock();
+
+        }
+
+      } catch(error) {}
+
+    }
+
   }
+);
+
+/* =================================
+   CLEANUP
+================================= */
+
+window.addEventListener("beforeunload",() => {
+
+  if (stream) {
+
+    stream.getTracks().forEach(track => {
+      track.stop();
+    });
+
+  }
+
 });
 
-/* =========================
+/* =================================
    INITIALIZATION
-========================= */
+================================= */
 
 (async function init() {
+
   try {
+
     await openDatabase();
     await renderHistory();
+
+    setAIStatus(
+      "AI belum dimuat. Aktifkan monitoring untuk memulai.",
+      ""
+    );
+
   } catch(error) {
-    toast("Database penyimpanan tidak tersedia.");
+
+    toast(
+      "Database penyimpanan tidak tersedia."
+    );
+
+    console.error(error);
+
   }
+
 })();
+
 </script>
-<script>
-const landscapeBtn = document.getElementById("landscapeBtn");
 
-landscapeBtn.addEventListener("click", async () => {
-  document.body.classList.toggle("landscape-mode");
-
-  if (document.body.classList.contains("landscape-mode")) {
-    landscapeBtn.textContent = "↩ Portrait";
-
-    try {
-      if (screen.orientation && screen.orientation.lock) {
-        await screen.orientation.lock("landscape");
-      }
-    } catch (error) {
-      console.log("Rotasi otomatis tidak didukung.");
-    }
-  } else {
-    landscapeBtn.textContent = "⛶ Landscape";
-
-    try {
-      if (screen.orientation && screen.orientation.unlock) {
-        screen.orientation.unlock();
-      }
-    } catch (error) {}
-  }
-});
-</script>
 </body>
 </html>
