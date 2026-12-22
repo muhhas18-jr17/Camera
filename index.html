@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080d19">
+<title>SMART CCTV - Motion Detector</title>
+
+<style>
+:root {
+  --bg:#080d19;
+  --panel:#111a2b;
+  --panel2:#172238;
+  --text:#f1f5ff;
+  --muted:#8c9bb5;
+  --blue:#3685ff;
+  --green:#18c88a;
+  --red:#ff5268;
+  --border:#26344c;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,sans-serif;
+  transition:.2s;
+}
+body.light {
+  --bg:#edf2fa;
+  --panel:#fff;
+  --panel2:#f1f5fb;
+  --text:#172238;
+  --muted:#64748b;
+  --border:#dce4f0;
+}
+header {
+  padding:18px 16px;
+  background:var(--panel);
+  border-bottom:1px solid var(--border);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+}
+.logo {font-size:19px;font-weight:800;letter-spacing:1px}
+.logo span {color:var(--blue)}
+.status {
+  font-size:11px;
+  padding:7px 10px;
+  border-radius:20px;
+  background:#26344c;
+  color:#aebbd0;
+}
+.status.active {background:#123d32;color:#39e6aa}
+main {max-width:1050px;margin:auto;padding:15px}
+.section {
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:15px;
+  padding:15px;
+  margin-bottom:15px;
+}
+.section-title {
+  font-size:14px;
+  font-weight:bold;
+  margin-bottom:13px;
+}
+.camera-wrap {
+  position:relative;
+  background:#000;
+  border-radius:12px;
+  overflow:hidden;
+  aspect-ratio:16/10;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+video {
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:none;
+}
+#motionCanvas {display:none}
+.camera-placeholder {
+  text-align:center;
+  color:#8290a8;
+  padding:20px;
+}
+.camera-placeholder .cam-icon {font-size:42px;margin-bottom:10px}
+.camera-label {
+  position:absolute;
+  top:10px;
+  left:10px;
+  padding:6px 9px;
+  font-size:10px;
+  background:#000a;
+  border-radius:5px;
+}
+.rec-label {
+  position:absolute;
+  top:10px;
+  right:10px;
+  color:white;
+  background:#e52c45;
+  padding:6px 9px;
+  font-size:10px;
+  border-radius:5px;
+  display:none;
+}
+.rec-label.show {display:block}
+.camera-actions {
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:9px;
+  margin-top:12px;
+}
+button {
+  border:0;
+  border-radius:9px;
+  padding:12px;
+  font-weight:bold;
+  font-size:12px;
+  cursor:pointer;
+  color:white;
+  background:var(--panel2);
+}
+button:disabled {opacity:.4;cursor:not-allowed}
+.primary {background:var(--blue)}
+.success {background:#128a65}
+.danger {background:#c9364d}
+.secondary {background:var(--panel2);color:var(--text);border:1px solid var(--border)}
+.full {width:100%;margin-top:9px}
+.stats {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:9px;
+}
+.stat {
+  background:var(--panel2);
+  border-radius:10px;
+  padding:13px 8px;
+  text-align:center;
+}
+.stat strong {display:block;font-size:22px;margin-bottom:5px}
+.stat small {font-size:10px;color:var(--muted)}
+.green {color:var(--green)}
+.blue {color:var(--blue)}
+.red {color:var(--red)}
+.setting {margin:15px 0}
+.setting-top {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  font-size:12px;
+  margin-bottom:9px;
+}
+.setting small {color:var(--muted)}
+input[type=range] {width:100%;accent-color:var(--blue)}
+select {
+  width:100%;
+  padding:11px;
+  background:var(--panel2);
+  border:1px solid var(--border);
+  border-radius:8px;
+  color:var(--text);
+}
+.switch-row {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:12px 0;
+  border-bottom:1px solid var(--border);
+  font-size:12px;
+}
+.switch {
+  width:42px;height:23px;
+  appearance:none;
+  background:#536176;
+  border-radius:20px;
+  position:relative;
+  cursor:pointer;
+}
+.switch:checked {background:var(--blue)}
+.switch:before {
+  content:"";
+  position:absolute;
+  width:17px;height:17px;
+  background:white;
+  border-radius:50%;
+  top:3px;left:3px;
+  transition:.2s;
+}
+.switch:checked:before {left:22px}
+.history-item {
+  background:var(--panel2);
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:10px;
+  margin-bottom:9px;
+  display:flex;
+  gap:10px;
+  align-items:center;
+}
+.history-thumb {
+  width:75px;height:65px;
+  border-radius:7px;
+  object-fit:cover;
+  background:#000;
+  flex-shrink:0;
+}
+.history-info {flex:1;min-width:0}
+.history-info strong {font-size:12px;display:block}
+.history-info small {font-size:10px;color:var(--muted);display:block;margin-top:5px}
+.history-buttons {display:flex;gap:5px;margin-top:7px}
+.history-buttons button {padding:7px;font-size:10px}
+.empty {
+  text-align:center;
+  padding:25px 10px;
+  color:var(--muted);
+  font-size:12px;
+}
+.notice {
+  padding:11px;
+  background:var(--panel2);
+  border-radius:8px;
+  color:var(--muted);
+  font-size:11px;
+  line-height:1.6;
+}
+.footer {
+  text-align:center;
+  color:var(--muted);
+  font-size:10px;
+  padding:15px;
+}
+#toast {
+  position:fixed;
+  bottom:20px;
+  left:50%;
+  transform:translateX(-50%);
+  background:#172238;
+  color:white;
+  padding:12px 17px;
+  border-radius:9px;
+  font-size:12px;
+  z-index:20;
+  display:none;
+  max-width:90%;
+  text-align:center;
+}
+@media(min-width:700px) {
+  main {display:grid;grid-template-columns:1.4fr 1fr;gap:15px}
+  .camera-section {grid-row:span 2}
+  .section {margin-bottom:0}
+  .history-section {grid-column:1/-1}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">SMART <span>CCTV</span></div>
+  <div id="status" class="status">● OFFLINE</div>
+</header>
+
+<main>
+
+<!-- CAMERA -->
+<section class="section camera-section">
+  <div class="section-title">LIVE CAMERA MONITOR</div>
+
+  <div class="camera-wrap">
+    <video id="camera" autoplay playsinline muted></video>
+    <canvas id="motionCanvas"></canvas>
+
+    <div id="placeholder" class="camera-placeholder">
+      <div class="cam-icon">📹</div>
+      <strong>Kamera belum aktif</strong>
+      <p style="font-size:11px">Tekan tombol mulai kamera</p>
+    </div>
+
+    <div class="camera-label">CAM 01 • LIVE</div>
+    <div id="recLabel" class="rec-label">● REC</div>
+  </div>
+
+  <div class="camera-actions">
+    <button id="startCamera" class="primary">▶ MULAI KAMERA</button>
+    <button id="stopCamera" class="danger" disabled>■ MATIKAN KAMERA</button>
+    <button id="startMonitor" class="success" disabled>◉ MULAI MONITORING</button>
+    <button id="stopMonitor" class="secondary" disabled>Ⅱ BERHENTI MONITORING</button>
+  </div>
+
+  <button id="switchCamera" class="secondary full" disabled>↻ GANTI KAMERA</button>
+  <button id="testPhoto" class="secondary full" disabled>📸 AMBIL FOTO MANUAL</button>
+
+  <div style="margin-top:13px" class="notice">
+    <strong>Status:</strong> <span id="cameraMessage">Menunggu kamera.</span>
+    <br>
+    Gerakan akan terdeteksi melalui perubahan gambar dari kamera.
+  </div>
+</section>
+
+<!-- STATISTICS -->
+<section class="section">
+  <div class="section-title">STATISTIK PEMANTAUAN</div>
+  <div class="stats">
+    <div class="stat">
+      <strong id="motionCount" class="red">0</strong>
+      <small>GERAKAN</small>
+    </div>
+    <div class="stat">
+      <strong id="photoCount" class="blue">0</strong>
+      <small>FOTO</small>
+    </div>
+    <div class="stat">
+      <strong id="videoCount" class="green">0</strong>
+      <small>VIDEO</small>
+    </div>
+  </div>
+</section>
+
+<!-- SETTINGS -->
+<section class="section">
+  <div class="section-title">PENGATURAN CCTV</div>
+
+  <div class="setting">
+    <div class="setting-top">
+      <span>Sensitivitas deteksi</span>
+      <strong id="sensitivityValue">50%</strong>
+    </div>
+    <input id="sensitivity" type="range" min="1" max="100" value="50">
+    <div class="setting-top">
+      <small>Rendah</small>
+      <small>Tinggi</small>
+    </div>
+  </div>
+
+  <div class="setting">
+    <div class="setting-top">
+      <span>Durasi rekaman setelah gerakan berhenti</span>
+      <strong id="durationValue">8 detik</strong>
+    </div>
+    <input id="duration" type="range" min="3" max="30" value="8">
+  </div>
+
+  <div class="switch-row">
+    <span>🔔 Notifikasi browser</span>
+    <input id="notifications" class="switch" type="checkbox" checked>
+  </div>
+
+  <div class="switch-row">
+    <span>🔊 Alarm suara</span>
+    <input id="soundAlarm" class="switch" type="checkbox" checked>
+  </div>
+
+  <div class="switch-row">
+    <span>📸 Foto otomatis</span>
+    <input id="autoPhoto" class="switch" type="checkbox" checked>
+  </div>
+
+  <div class="switch-row">
+    <span>🎥 Video otomatis</span>
+    <input id="autoVideo" class="switch" type="checkbox" checked>
+  </div>
+
+  <div class="switch-row">
+    <span>🌙 Mode malam dashboard</span>
+    <input id="nightMode" class="switch" type="checkbox">
+  </div>
+
+  <button id="clearHistory" class="danger full">HAPUS SEMUA RIWAYAT</button>
+</section>
+
+<!-- HISTORY -->
+<section class="section history-section">
+  <div class="section-title">RIWAYAT KEJADIAN</div>
+  <div id="history">
+    <div class="empty">Belum ada rekaman kejadian.</div>
+  </div>
+</section>
+
+</main>
+
+<div class="footer">
+  SMART CCTV MOTION DETECTOR • WEB EDITION
+</div>
+<div id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+let stream = null;
+let monitoring = false;
+let facingMode = "environment";
+let animationFrame = null;
+let previousFrame = null;
+let recorder = null;
+let recordedChunks = [];
+let recording = false;
+let stopTimer = null;
+let lastPhotoTime = 0;
+let motionTotal = 0;
+let photoTotal = 0;
+let videoTotal = 0;
+let db = null;
+let audioContext = null;
+let lastMotionTime = 0;
+
+const video = $("camera");
+const canvas = $("motionCanvas");
+const ctx = canvas.getContext("2d", {willReadFrequently:true});
+
+function toast(message) {
+  const el = $("toast");
+  el.textContent = message;
+  el.style.display = "block";
+  clearTimeout(el.timer);
+  el.timer = setTimeout(() => el.style.display = "none", 2800);
+}
+
+function setStatus(active) {
+  $("status").textContent = active ? "● MONITORING" : "● OFFLINE";
+  $("status").classList.toggle("active", active);
+}
+
+function updateStats() {
+  $("motionCount").textContent = motionTotal;
+  $("photoCount").textContent = photoTotal;
+  $("videoCount").textContent = videoTotal;
+}
+
+function openDatabase() {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open("SmartCCTVDatabase", 1);
+
+    request.onupgradeneeded = event => {
+      const database = event.target.result;
+      if (!database.objectStoreNames.contains("events")) {
+        database.createObjectStore("events", {
+          keyPath:"id",
+          autoIncrement:true
+        });
+      }
+    };
+
+    request.onsuccess = () => {
+      db = request.result;
+      resolve(db);
+    };
+
+    request.onerror = () => reject(request.error);
+  });
+}
+
+function saveEvent(data) {
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction("events", "readwrite");
+    transaction.objectStore("events").add(data);
+    transaction.oncomplete = resolve;
+    transaction.onerror = () => reject(transaction.error);
+  });
+}
+
+function getEvents() {
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction("events", "readonly");
+    const request = transaction.objectStore("events").getAll();
+
+    request.onsuccess = () => {
+      resolve(request.result.sort((a,b) => b.id-a.id));
+    };
+
+    request.onerror = () => reject(request.error);
+  });
+}
+
+function deleteEvent(id) {
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction("events", "readwrite");
+    transaction.objectStore("events").delete(id);
+    transaction.oncomplete = resolve;
+    transaction.onerror = () => reject(transaction.error);
+  });
+}
+
+function clearEvents() {
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction("events", "readwrite");
+    transaction.objectStore("events").clear();
+    transaction.oncomplete = resolve;
+    transaction.onerror = () => reject(transaction.error);
+  });
+}
+
+function formatDate(timestamp) {
+  return new Date(timestamp).toLocaleString("id-ID", {
+    dateStyle:"medium",
+    timeStyle:"medium"
+  });
+}
+
+async function renderHistory() {
+  const container = $("history");
+  const events = await getEvents();
+
+  motionTotal = events.filter(e => e.type === "motion").length;
+  photoTotal = events.filter(e => e.type === "photo").length;
+  videoTotal = events.filter(e => e.type === "video").length;
+  updateStats();
+
+  if (!events.length) {
+    container.innerHTML = '<div class="empty">Belum ada rekaman kejadian.</div>';
+    return;
+  }
+
+  container.innerHTML = "";
+
+  for (const item of events) {
+    const row = document.createElement("div");
+    row.className = "history-item";
+
+    const thumb = document.createElement("div");
+    thumb.className = "history-thumb";
+
+    if (item.type === "photo" && item.blob) {
+      const img = document.createElement("img");
+      img.src = URL.createObjectURL(item.blob);
+      img.className = "history-thumb";
+      img.onload = () => URL.revokeObjectURL(img.src);
+      thumb.replaceWith(img);
+    } else {
+      thumb.textContent = item.type === "video" ? "🎥" : "🚨";
+      thumb.style.display = "flex";
+      thumb.style.alignItems = "center";
+      thumb.style.justifyContent = "center";
+      thumb.style.fontSize = "25px";
+    }
+
+    const info = document.createElement("div");
+    info.className = "history-info";
+
+    const name = document.createElement("strong");
+    name.textContent =
+      item.type === "photo" ? "📸 Foto gerakan" :
+      item.type === "video" ? "🎥 Video gerakan" :
+      "🚨 Gerakan terdeteksi";
+
+    const date = document.createElement("small");
+    date.textContent = formatDate(item.time);
+
+    const buttons = document.createElement("div");
+    buttons.className = "history-buttons";
+
+    if (item.blob) {
+      const download = document.createElement("button");
+      download.className = "primary";
+      download.textContent = "DOWNLOAD";
+      download.onclick = () => {
+        const url = URL.createObjectURL(item.blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = item.type + "-" + item.time +
+          (item.type === "photo" ? ".jpg" : ".webm");
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      };
+      buttons.appendChild(download);
+
+      if (item.type === "video") {
+        const play = document.createElement("button");
+        play.className = "secondary";
+        play.textContent = "PUTAR";
+        play.onclick = () => {
+          const url = URL.createObjectURL(item.blob);
+          const win = window.open();
+          if (win) {
+            const player = win.document.createElement("video");
+            player.controls = true;
+            player.autoplay = true;
+            player.src = url;
+            player.style.width = "100%";
+            win.document.body.style.margin = "0";
+            win.document.body.style.background = "#000";
+            win.document.body.appendChild(player);
+          } else {
+            URL.revokeObjectURL(url);
+            toast("Izinkan pop-up untuk memutar video.");
+          }
+        };
+        buttons.appendChild(play);
+      }
+    }
+
+    const remove = document.createElement("button");
+    remove.className = "danger";
+    remove.textContent = "HAPUS";
+    remove.onclick = async () => {
+      if (confirm("Hapus kejadian ini?")) {
+        await deleteEvent(item.id);
+        renderHistory();
+      }
+    };
+    buttons.appendChild(remove);
+
+    info.append(name, date, buttons);
+    row.append(thumb, info);
+    container.appendChild(row);
+  }
+}
+
+async function startCamera() {
+  try {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      throw new Error("Browser tidak mendukung kamera. Gunakan Chrome melalui HTTPS.");
+    }
+
+    stream = await navigator.mediaDevices.getUserMedia({
+      audio:false,
+      video:{
+        facingMode:{ideal:facingMode},
+        width:{ideal:1280},
+        height:{ideal:720}
+      }
+    });
+
+    video.srcObject = stream;
+    await video.play();
+
+    $("placeholder").style.display = "none";
+    video.style.display = "block";
+    $("startCamera").disabled = true;
+    $("stopCamera").disabled = false;
+    $("startMonitor").disabled = false;
+    $("switchCamera").disabled = false;
+    $("testPhoto").disabled = false;
+    $("cameraMessage").textContent = "Kamera berhasil diaktifkan.";
+
+    toast("Kamera berhasil diaktifkan.");
+  } catch (error) {
+    toast("Gagal membuka kamera: " + error.message);
+    $("cameraMessage").textContent = error.message;
+  }
+}
+
+function stopCamera() {
+  stopMonitoring();
+
+  if (stream) {
+    stream.getTracks().forEach(track => track.stop());
+    stream = null;
+  }
+
+  video.srcObject = null;
+  video.style.display = "none";
+  $("placeholder").style.display = "block";
+  $("startCamera").disabled = false;
+  $("stopCamera").disabled = true;
+  $("startMonitor").disabled = true;
+  $("switchCamera").disabled = true;
+  $("testPhoto").disabled = true;
+  $("cameraMessage").textContent = "Kamera dimatikan.";
+}
+
+async function switchCamera() {
+  const wasMonitoring = monitoring;
+  if (wasMonitoring) stopMonitoring();
+
+  if (stream) stream.getTracks().forEach(track => track.stop());
+  stream = null;
+
+  facingMode = facingMode === "environment" ? "user" : "environment";
+
+  await startCamera();
+
+  if (wasMonitoring && stream) startMonitoring();
+}
+
+function takePhoto() {
+  if (!stream || video.readyState < 2) {
+    toast("Kamera belum siap.");
+    return;
+  }
+
+  const photoCanvas = document.createElement("canvas");
+  photoCanvas.width = video.videoWidth;
+  photoCanvas.height = video.videoHeight;
+
+  const photoCtx = photoCanvas.getContext("2d");
+  photoCtx.drawImage(video, 0, 0);
+
+  photoCanvas.toBlob(async blob => {
+    if (!blob) return;
+
+    await saveEvent({
+      type:"photo",
+      time:Date.now(),
+      blob
+    });
+
+    toast("Foto berhasil disimpan.");
+    await renderHistory();
+  }, "image/jpeg", 0.88);
+}
+
+function playAlarm() {
+  if (!$("soundAlarm").checked) return;
+
+  try {
+    audioContext = audioContext || new (
+      window.AudioContext || window.webkitAudioContext
+    )();
+
+    if (audioContext.state === "suspended") audioContext.resume();
+
+    const oscillator = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+
+    oscillator.frequency.value = 850;
+    gain.gain.value = 0.12;
+
+    oscillator.connect(gain);
+    gain.connect(audioContext.destination);
+
+    oscillator.start();
+    oscillator.stop(audioContext.currentTime + 0.25);
+  } catch(e) {}
+}
+
+async function sendNotification() {
+  if (!$("notifications").checked) return;
+  if (!("Notification" in window)) return;
+  if (Notification.permission !== "granted") return;
+
+  try {
+    new Notification("SMART CCTV", {
+      body:"Gerakan terdeteksi oleh kamera!",
+      tag:"smart-cctv-motion"
+    });
+  } catch(e) {}
+}
+
+async function motionDetected() {
+  const now = Date.now();
+  lastMotionTime = now;
+
+  if (now - lastPhotoTime > 12000) {
+    lastPhotoTime = now;
+
+    await saveEvent({
+      type:"motion",
+      time:now
+    });
+
+    motionTotal++;
+    updateStats();
+
+    playAlarm();
+    sendNotification();
+
+    if ($("autoPhoto").checked) {
+      takePhoto();
+    }
+  }
+
+  if ($("autoVideo").checked) {
+    if (!recording) {
+      startRecording();
+    }
+
+    if (recording) {
+      clearTimeout(stopTimer);
+      stopTimer = setTimeout(() => stopRecording(), 
+        Number($("duration").value) * 1000);
+    }
+  }
+
+  $("cameraMessage").textContent = "GERAKAN TERDETEKSI!";
+}
+
+function startRecording() {
+  if (!stream || !window.MediaRecorder) {
+    toast("Perekaman video tidak didukung browser ini.");
+    return;
+  }
+
+  try {
+    let mime = "";
+
+    if (MediaRecorder.isTypeSupported("video/webm;codecs=vp8")) {
+      mime = "video/webm;codecs=vp8";
+    } else if (MediaRecorder.isTypeSupported("video/webm")) {
+      mime = "video/webm";
+    }
+
+    recorder = new MediaRecorder(
+      stream,
+      mime ? {mimeType:mime} : undefined
+    );
+
+    recordedChunks = [];
+
+    recorder.ondataavailable = event => {
+      if (event.data && event.data.size > 0) {
+        recordedChunks.push(event.data);
+      }
+    };
+
+    recorder.onstop = async () => {
+      if (!recordedChunks.length) return;
+
+      const blob = new Blob(recordedChunks, {
+        type:recorder.mimeType || "video/webm"
+      });
+
+      await saveEvent({
+        type:"video",
+        time:Date.now(),
+        blob
+      });
+
+      await renderHistory();
+      toast("Video gerakan berhasil disimpan.");
+    };
+
+    recorder.start(1000);
+    recording = true;
+    $("recLabel").classList.add("show");
+    toast("Perekaman video dimulai.");
+  } catch(error) {
+    toast("Gagal merekam video: " + error.message);
+  }
+}
+
+function stopRecording() {
+  clearTimeout(stopTimer);
+
+  if (recorder && recording) {
+    recording = false;
+    $("recLabel").classList.remove("show");
+
+    if (recorder.state !== "inactive") {
+      recorder.stop();
+    }
+  }
+}
+
+function detectMotion() {
+  if (!monitoring || !stream) return;
+
+  if (video.readyState >= 2) {
+    const width = 160;
+    const height = 120;
+
+    canvas.width = width;
+    canvas.height = height;
+
+    ctx.drawImage(video, 0, 0, width, height);
+
+    const image = ctx.getImageData(0, 0, width, height);
+    const data = image.data;
+
+    const current = new Uint8Array(width * height);
+
+    for (let i = 0, p = 0; i < data.length; i += 4, p++) {
+      current[p] = (
+        data[i] * 0.299 +
+        data[i+1] * 0.587 +
+        data[i+2] * 0.114
+      );
+    }
+
+    if (previousFrame) {
+      let changed = 0;
+      let checked = 0;
+
+      for (let i = 0; i < current.length; i += 3) {
+        const difference = Math.abs(current[i] - previousFrame[i]);
+
+        if (difference > 25) changed++;
+        checked++;
+      }
+
+      const ratio = changed / checked;
+      const sensitivity = Number($("sensitivity").value);
+
+      // Sensitivitas tinggi membuat ambang deteksi lebih rendah.
+      const threshold = 0.16 - (sensitivity * 0.00135);
+
+      if (ratio > threshold) {
+        motionDetected();
+      } else {
+        if (Date.now() - lastMotionTime > 2500) {
+          $("cameraMessage").textContent = "Memantau area. Tidak ada gerakan.";
+        }
+      }
+    }
+
+    previousFrame = current;
+  }
+
+  animationFrame = requestAnimationFrame(detectMotion);
+}
+
+function startMonitoring() {
+  if (!stream) {
+    toast("Aktifkan kamera terlebih dahulu.");
+    return;
+  }
+
+  if (monitoring) return;
+
+  monitoring = true;
+  previousFrame = null;
+  lastMotionTime = Date.now();
+
+  $("startMonitor").disabled = true;
+  $("stopMonitor").disabled = false;
+  $("cameraMessage").textContent = "Pemantauan sedang berjalan.";
+
+  setStatus(true);
+  detectMotion();
+  toast("Monitoring CCTV dimulai.");
+}
+
+function stopMonitoring() {
+  monitoring = false;
+
+  if (animationFrame) {
+    cancelAnimationFrame(animationFrame);
+    animationFrame = null;
+  }
+
+  clearTimeout(stopTimer);
+  stopRecording();
+
+  $("startMonitor").disabled = !stream;
+  $("stopMonitor").disabled = true;
+
+  setStatus(false);
+
+  if (stream) {
+    $("cameraMessage").textContent = "Pemantauan dihentikan.";
+  }
+}
+
+$("startCamera").onclick = startCamera;
+$("stopCamera").onclick = stopCamera;
+$("switchCamera").onclick = switchCamera;
+$("startMonitor").onclick = startMonitoring;
+$("stopMonitor").onclick = stopMonitoring;
+$("testPhoto").onclick = takePhoto;
+
+$("sensitivity").oninput = event => {
+  $("sensitivityValue").textContent = event.target.value + "%";
+};
+
+$("duration").oninput = event => {
+  $("durationValue").textContent = event.target.value + " detik";
+};
+
+$("nightMode").onchange = event => {
+  document.body.classList.toggle("light", event.target.checked);
+};
+
+$("notifications").onchange = async event => {
+  if (event.target.checked && "Notification" in window) {
+    if (Notification.permission === "default") {
+      const permission = await Notification.requestPermission();
+      if (permission !== "granted") {
+        event.target.checked = false;
+        toast("Izin notifikasi belum diberikan.");
+      }
+    } else if (Notification.permission === "denied") {
+      event.target.checked = false;
+      toast("Notifikasi diblokir browser. Ubah izin melalui pengaturan situs.");
+    }
+  }
+};
+
+$("clearHistory").onclick = async () => {
+  if (confirm("Yakin ingin menghapus semua riwayat foto dan video?")) {
+    await clearEvents();
+    await renderHistory();
+    toast("Semua riwayat berhasil dihapus.");
+  }
+};
+
+window.addEventListener("beforeunload", () => {
+  if (stream) stream.getTracks().forEach(track => track.stop());
+});
+
+(async function init() {
+  try {
+    await openDatabase();
+    await renderHistory();
+  } catch(error) {
+    toast("Database penyimpanan tidak tersedia.");
+  }
+})();
+</script>
+</body>
+</html>
